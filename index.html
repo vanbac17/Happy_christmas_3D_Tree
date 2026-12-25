@@ -1,16 +1,17 @@
+
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grand Luxury Tree · 手势控制 3D 圣诞树</title>
-    <meta name="description" content="用手势和照片点亮的 3D 粒子圣诞树，基于 Three.js 与 MediaPipe。">
+    <title>Cây thông Noel 3D · Điều khiển bằng cử chỉ</title>
+    <meta name="description" content="Cây thông Noel 3D được thắp sáng bằng những cử chỉ bàn tay và những bức ảnh kỷ niệm, sử dụng Three.js và MediaPipe.">
     <meta name="theme-color" content="#050d1a">
 
-    <!-- 分享到社交平台时的预览卡片 -->
+    <!-- Thông tin hiển thị khi chia sẻ website lên mạng xã hội -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Grand Luxury Tree · 手势控制 3D 圣诞树">
-    <meta property="og:description" content="挥挥手就能让这棵粒子圣诞树炸裂成星云，还能把你的照片挂上去。Three.js + MediaPipe，纯前端。">
+    <meta property="og:title" content="Cây thông Noel 3D · Điều khiển bằng cử chỉ">
+    <meta property="og:description" content="Chỉ cần vẫy tay, cây thông Noel 3D sẽ bung nở thành một dải ngân hà lung linh. Bạn còn có thể đưa những bức ảnh kỷ niệm của mình lên cây thông. Sử dụng Three.js và MediaPipe, hoàn toàn chạy trên trình duyệt.">
     <meta property="og:url" content="https://timo8848.github.io/gesture-Christmas_tree-3d_with_photo/">
     <meta property="og:image" content="https://timo8848.github.io/gesture-Christmas_tree-3d_with_photo/assets/og-image.png">
     <meta property="og:image:width" content="1200">
@@ -32,75 +33,106 @@
     }
     </script>
 </head>
+
 <body>
 
+    <!-- Màn hình chờ khi website đang tải -->
     <div id="loader">
         <div class="spinner"></div>
-        <div class="loader-text">Loading Memories</div>
+        <div class="loader-text">Đang tải những kỷ niệm...</div>
     </div>
 
     <div id="canvas-container"></div>
 
+    <!-- Giao diện chính -->
     <div id="ui-layer">
         <h1>Merry Christmas</h1>
 
         <div class="controls-wrapper">
+
+            <!-- Khu vực tải ảnh -->
             <div class="btn-group">
                 <label class="upload-btn">
-                    Select Folder
+                    Chọn thư mục ảnh
                     <input type="file" id="folder-input" webkitdirectory directory multiple>
                 </label>
 
                 <label class="upload-btn">
-                    Select Files
+                    Chọn ảnh
                     <input type="file" id="file-input" multiple accept="image/*">
                 </label>
             </div>
+
+            <!-- Các nút chức năng -->
             <div class="btn-group">
-                <button class="upload-btn" id="save-btn" type="button">Save Image</button>
-                <button class="upload-btn" id="help-btn" type="button">Controls</button>
+                <button class="upload-btn" id="save-btn" type="button">
+                    Lưu ảnh
+                </button>
+
+                <button class="upload-btn" id="help-btn" type="button">
+                    Hướng dẫn
+                </button>
             </div>
+
+            <!-- Hướng dẫn điều khiển -->
             <p class="hint-text">
-                拖拽旋转 · 滚轮缩放<br>
-                H 隐藏界面 · T 聚成树 · S 散开 · D 调试
+                Kéo chuột để xoay · Cuộn con lăn để phóng to hoặc thu nhỏ<br>
+                H: Ẩn giao diện · T: Tạo hình cây thông · S: Bung thành ngân hà · D: Chế độ gỡ lỗi
             </p>
+
         </div>
     </div>
 
-    <!-- 首次进入的引导：不讲清楚要做什么手势，用户开了摄像头也只会发愣 -->
+    <!-- Hướng dẫn sử dụng khi lần đầu truy cập -->
     <div id="onboarding" hidden>
         <div class="onboarding-card">
-            <h2>用手势控制这棵树</h2>
+
+            <h2>Điều khiển cây thông bằng cử chỉ bàn tay</h2>
+
             <ul class="gesture-list">
+
                 <li>
                     <span class="gesture-emoji">✊</span>
-                    <strong>握拳</strong>
-                    <span>粒子聚合成圣诞树</span>
+                    <strong>Nắm bàn tay</strong>
+                    <span>Các hạt ánh sáng tập hợp lại thành hình cây thông Noel.</span>
                 </li>
+
                 <li>
                     <span class="gesture-emoji">🖐️</span>
-                    <strong>张开手掌</strong>
-                    <span>炸裂成星云，左右移动手掌转动视角</span>
+                    <strong>Xòe bàn tay</strong>
+                    <span>Cây thông bung nở thành một dải ngân hà. Di chuyển bàn tay sang trái hoặc phải để xoay góc nhìn.</span>
                 </li>
+
                 <li>
                     <span class="gesture-emoji">🤏</span>
-                    <strong>捏合手指</strong>
-                    <span>随机抓一张照片放大到眼前</span>
+                    <strong>Chụm hai ngón tay</strong>
+                    <span>Chọn ngẫu nhiên một bức ảnh kỷ niệm và phóng to ảnh đó lên trước mắt.</span>
                 </li>
+
             </ul>
+
             <p class="onboarding-note">
-                没有摄像头也能玩：拖拽旋转、滚轮缩放，<kbd>T</kbd> / <kbd>S</kbd> 切换形态。
+                Không có camera vẫn có thể trải nghiệm:
+                Kéo chuột để xoay, cuộn con lăn để phóng to hoặc thu nhỏ.
+                Nhấn <kbd>T</kbd> / <kbd>S</kbd> để thay đổi hình dạng.
             </p>
-            <button class="upload-btn onboarding-start" id="onboarding-close" type="button">开始</button>
+
+            <button class="upload-btn onboarding-start" id="onboarding-close" type="button">
+                Bắt đầu trải nghiệm ❤️
+            </button>
+
         </div>
     </div>
 
+    <!-- Khung hiển thị camera và trạng thái nhận diện bàn tay -->
     <div id="webcam-wrapper">
         <video id="webcam" autoplay playsinline muted></video>
         <div id="debug-info">—</div>
-        <div id="status-info">Initializing…</div>
+        <div id="status-info">Đang khởi tạo...</div>
     </div>
 
+    <!-- File JavaScript chính, giữ nguyên đường dẫn -->
     <script type="module" src="js/main.js"></script>
+
 </body>
 </html>
